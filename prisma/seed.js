@@ -46,13 +46,13 @@ async function main() {
         tagline: 'Escape the Ordinary. Experience Nature.',
         heroSubtitle:
           'An intimate tropical sanctuary blending natural stone architecture, traditional thatched cottages, serene water features, and lush landscaped gardens.',
-        aboutTitle: 'A Private Sanctuary Crafted by Nature',
+        aboutTitle: 'A Private Heritage House for 5 to 10 Guests',
         aboutDescription:
-          'Koorakottai is a thoughtfully designed private resort retreat created for those seeking quiet luxury amidst lush tropical greenery. Built with natural stone pathways, warm timber accents, and traditional thatched roofs, every corner invites you to slow down and reconnect with the rhythm of nature.',
+          'Koorakottai is a private single-house nature retreat designed exclusively for intimate groups of 5 to 10 guests. Featuring a cozy thatched-roof stone house with a basement bedroom, private kitchen, and basement bathroom, surrounded by an emerald mosaic swimming pool, arched footbridge, sunken stone seating, and lush green lawns.',
         architectureNotes:
-          'Our structures honor timeless regional craftsmanship—hand-dressed stone walls, breathable thatched roofing, carved wooden pillars, and open-air pavilions that allow cool breezes and dappled sunlight to flow naturally throughout the day.',
+          'Our unique residence combines hand-laid stone walls, a breathable thatched roof, a carved heritage doorway, and a cool basement living suite with bedroom, kitchen, and bathroom—paired with illuminated pebble stepping-stone pathways outside.',
         experienceNotes:
-          'Whether you are planning a peaceful family day outing, an intimate celebration, or a rejuvenating overnight stay, Koorakottai offers exclusive privacy, calm water features, a sparkling pool, and warm ambient lighting as evening settles in.',
+          'Book the entire private house exclusively for your group of 5 to 10 members—ideal for family gatherings, quiet weekends, celebrations, or rejuvenating overnight stays.',
         timezone: 'Asia/Kolkata',
         contactPhone: '',
         contactEmail: '',
@@ -89,156 +89,210 @@ async function main() {
     console.log('ResortSettings created.');
   }
 
-  // 3. Resort Gallery (6 photographs matching uploads/)
-  const galleryCount = await prisma.resortGallery.count();
-  if (galleryCount === 0) {
-    await prisma.resortGallery.createMany({
-      data: [
-        {
-          title: 'Twilight Pool & Thatched Cottage',
-          caption: 'Natural stone-edged swimming pool reflecting our heritage thatched cottage under warm evening lanterns.',
-          category: 'Pool',
-          imageUrl: '/uploads/koorakottai-hero-pool.jpg',
-          isHero: true,
-          isFeatured: true,
-          sortOrder: 1,
-        },
-        {
-          title: 'Traditional Heritage Cottage',
-          caption: 'Handcrafted stone and teak cottage with breathable thatched roof nestled in dense tropical greenery.',
-          category: 'Cottage',
-          imageUrl: '/uploads/koorakottai-cottage.jpg',
-          isHero: false,
-          isFeatured: true,
-          sortOrder: 2,
-        },
-        {
-          title: 'Landscaped Tropical Garden',
-          caption: 'Curved stone walkways weaving through lush ferns, frangipani trees, and sunlit lawns.',
-          category: 'Garden',
-          imageUrl: '/uploads/koorakottai-garden.jpg',
-          isHero: false,
-          isFeatured: true,
-          sortOrder: 3,
-        },
-        {
-          title: 'Courtyard Water Feature',
-          caption: 'Peaceful lotus pond and mossy stone cascades designed for quiet reflection.',
-          category: 'Water Feature',
-          imageUrl: '/uploads/koorakottai-water-feature.jpg',
-          isHero: false,
-          isFeatured: true,
-          sortOrder: 4,
-        },
-        {
-          title: 'Open-Air Relaxation Pavilion',
-          caption: 'Breezy thatched lounge with earthy linen seating overlooking the garden and water.',
-          category: 'Lounge',
-          imageUrl: '/uploads/koorakottai-lounge.jpg',
-          isHero: false,
-          isFeatured: true,
-          sortOrder: 5,
-        },
-        {
-          title: 'Illuminated Stone Pathways',
-          caption: 'Warm golden ambient lighting guiding your evening stroll across the resort grounds.',
-          category: 'Pathway',
-          imageUrl: '/uploads/koorakottai-night-pathway.jpg',
-          isHero: false,
-          isFeatured: true,
-          sortOrder: 6,
-        },
-      ],
-    });
-    console.log('6 gallery photographs seeded.');
+  // 3. Resort Gallery (12 real Koorakottai photographs from uploads/)
+  const realGallery = [
+    {
+      title: 'Illuminated Cottage & Pool at Night',
+      caption: 'Koorakottai glowing at dusk — thatched stone cottage, emerald mosaic pool, lush lawn, and warm palm lighting.',
+      category: 'Pool',
+      imageUrl: '/uploads/kk-hero-night-pool.jpg',
+      isHero: true,
+      isFeatured: true,
+      sortOrder: 1,
+    },
+    {
+      title: 'Emerald Pool & Arched Bridge',
+      caption: 'Elevated daylight view of our curved mosaic swimming pool, footbridge, and traditional thatched cottage.',
+      category: 'Pool',
+      imageUrl: '/uploads/kk-pool-day-aerial.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 2,
+    },
+    {
+      title: 'Traditional Thatched Stone Cottage',
+      caption: 'Natural stacked-stone cottage topped with a breathable thatched roof, bordered by pebble walkways and lawn.',
+      category: 'Cottage',
+      imageUrl: '/uploads/kk-cottage-day.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 3,
+    },
+    {
+      title: 'Night Reflections Over the Pool',
+      caption: 'Warm golden wall sconces and glowing pebble lamp reflecting across the tranquil emerald pool.',
+      category: 'Pool',
+      imageUrl: '/uploads/kk-pool-night-reflection.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 4,
+    },
+    {
+      title: 'Cottage Under the Stars',
+      caption: 'Evening ambiance across the footbridge looking toward the warmly lit stone cottage and carved red entrance.',
+      category: 'Cottage',
+      imageUrl: '/uploads/kk-cottage-night.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 5,
+    },
+    {
+      title: 'Illuminated Pebble Stepping Pathway',
+      caption: 'White river pebbles and dark slate stepping stones lined with palms and subtle garden lighting.',
+      category: 'Pathway',
+      imageUrl: '/uploads/kk-night-pathway.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 6,
+    },
+    {
+      title: 'Veranda Evening Lounge View',
+      caption: 'Panoramic night view from beneath the thatched overhang looking across the pathway, bridge, and pool.',
+      category: 'Lounge',
+      imageUrl: '/uploads/kk-veranda-night-view.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 7,
+    },
+    {
+      title: 'Carved Heritage Entrance Door',
+      caption: 'Traditional deep-red carved wooden doorway nestled into the natural stone facade with warm sconce glow.',
+      category: 'Cottage',
+      imageUrl: '/uploads/kk-heritage-door.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 8,
+    },
+    {
+      title: 'Footbridge Over Turquoise Waters',
+      caption: 'Cross the arched steel-and-stone bridge glowing above the illuminated swimming pool at night.',
+      category: 'Water Feature',
+      imageUrl: '/uploads/kk-pool-bridge-night.jpg',
+      isHero: false,
+      isFeatured: true,
+      sortOrder: 9,
+    },
+    {
+      title: 'Poolside Steps & Ambient Glow',
+      caption: 'Underwater turquoise illumination and warm palm lights welcoming you for an evening swim.',
+      category: 'Pool',
+      imageUrl: '/uploads/kk-pool-steps-night.jpg',
+      isHero: false,
+      isFeatured: false,
+      sortOrder: 10,
+    },
+    {
+      title: 'Sunken Stone Courtyard Seating',
+      caption: 'Intimate circular sunken stone seating area framed by lush green grass right beside the cottage.',
+      category: 'Lounge',
+      imageUrl: '/uploads/kk-sunken-lounge.jpg',
+      isHero: false,
+      isFeatured: false,
+      sortOrder: 11,
+    },
+    {
+      title: 'Courtyard Pathway & Stone Arch',
+      caption: 'Daylight courtyard view connecting the pebble walkway, sunken seating, swimming pool, and stone arch wall.',
+      category: 'Garden',
+      imageUrl: '/uploads/kk-courtyard-pathway.jpg',
+      isHero: false,
+      isFeatured: false,
+      sortOrder: 12,
+    },
+  ];
+
+  // Replace earlier AI placeholder photos if present, or seed when empty
+  const existingGallery = await prisma.resortGallery.findMany({ select: { id: true, imageUrl: true } });
+  const hasPlaceholders = existingGallery.some((g) => g.imageUrl.includes('/uploads/koorakottai-'));
+  if (existingGallery.length === 0 || hasPlaceholders) {
+    await prisma.resortGallery.deleteMany({});
+    await prisma.resortGallery.createMany({ data: realGallery });
+    console.log('12 real Koorakottai gallery photographs seeded.');
   }
 
-  // 4. Facilities & Amenities
-  const facilityCount = await prisma.facility.count();
-  if (facilityCount === 0) {
-    await prisma.facility.createMany({
-      data: [
-        {
-          name: 'Swimming Pool',
-          description: 'Natural stone-bordered swimming pool surrounded by tropical palms for a refreshing dip.',
-          icon: 'Waves',
-          category: 'Water',
-          isHighlight: true,
-          sortOrder: 1,
-        },
-        {
-          name: 'Traditional Cottage',
-          description: 'Thatched-roof stone and timber cottage offering authentic rustic elegance and cool interiors.',
-          icon: 'Home',
-          category: 'Stay',
-          isHighlight: true,
-          sortOrder: 2,
-        },
-        {
-          name: 'Landscaped Garden',
-          description: 'Expansive manicured lawns, tropical foliage, and quiet corners ideal for morning walks and gatherings.',
-          icon: 'Trees',
-          category: 'Nature',
-          isHighlight: true,
-          sortOrder: 3,
-        },
-        {
-          name: 'Water Features',
-          description: 'Serene courtyard lotus ponds and gentle cascading stone fountains that fill the air with calm.',
-          icon: 'Droplets',
-          category: 'Nature',
-          isHighlight: true,
-          sortOrder: 4,
-        },
-        {
-          name: 'Relaxation Areas',
-          description: 'Open-air shaded pavilions and linen-draped lounge seating overlooking greenery and water.',
-          icon: 'Armchair',
-          category: 'Comfort',
-          isHighlight: true,
-          sortOrder: 5,
-        },
-        {
-          name: 'Warm Ambient Lighting',
-          description: 'Thoughtfully placed golden pathway lights and lanterns creating a magical twilight ambiance.',
-          icon: 'Lamp',
-          category: 'Atmosphere',
-          isHighlight: false,
-          sortOrder: 6,
-        },
-        {
-          name: 'Private Parking',
-          description: 'Dedicated on-site parking area for comfortable and hassle-free guest arrivals.',
-          icon: 'Car',
-          category: 'Convenience',
-          isHighlight: false,
-          sortOrder: 7,
-        },
-        {
-          name: 'Event-Friendly Lawns',
-          description: 'Intimate private outdoor spaces suitable for family celebrations, retreats, and get-togethers.',
-          icon: 'Sparkles',
-          category: 'Events',
-          isHighlight: false,
-          sortOrder: 8,
-        },
-      ],
-    });
-    console.log('Facilities seeded.');
-  }
+  // 4. Facilities & Amenities (Real property details: bedroom, kitchen & bathroom in basement + pool & garden)
+  const facilitiesData = [
+    {
+      name: 'Swimming Pool & Bridge',
+      description: 'Curved emerald mosaic swimming pool with an arched footbridge and warm night lighting.',
+      icon: 'Waves',
+      category: 'Water',
+      isHighlight: true,
+      sortOrder: 1,
+    },
+    {
+      name: 'Basement Bedroom',
+      description: 'Cool, private stone-finished bedroom located on the basement level for comfortable rest.',
+      icon: 'Home',
+      category: 'House',
+      isHighlight: true,
+      sortOrder: 2,
+    },
+    {
+      name: 'Private Kitchen',
+      description: 'Dedicated basement kitchen area convenient for preparing meals and refreshments for your group.',
+      icon: 'Utensils',
+      category: 'House',
+      isHighlight: true,
+      sortOrder: 3,
+    },
+    {
+      name: 'Basement Bathroom',
+      description: 'Clean, private bathroom located alongside the bedroom and kitchen in the basement.',
+      icon: 'Droplets',
+      category: 'House',
+      isHighlight: true,
+      sortOrder: 4,
+    },
+    {
+      name: 'Sunken Stone Lounge',
+      description: 'Intimate circular sunken stone seating area framed by lush lawn beside the house.',
+      icon: 'Armchair',
+      category: 'Comfort',
+      isHighlight: true,
+      sortOrder: 5,
+    },
+    {
+      name: 'Garden & Pebble Pathways',
+      description: 'Manicured lawn and white-pebble slate stepping-stone walkways surrounding the house.',
+      icon: 'Trees',
+      category: 'Nature',
+      isHighlight: false,
+      sortOrder: 6,
+    },
+    {
+      name: 'Ambient Night Lighting',
+      description: 'Warm palm sconces, glowing pebble lamps, and underwater pool lights for evenings.',
+      icon: 'Lamp',
+      category: 'Atmosphere',
+      isHighlight: false,
+      sortOrder: 7,
+    },
+    {
+      name: 'Private Group Stay (5–10 Guests)',
+      description: 'Exclusive single-house access tailored comfortably for groups of 5 to 10 members.',
+      icon: 'Heart',
+      category: 'Privacy',
+      isHighlight: false,
+      sortOrder: 8,
+    },
+  ];
+  await prisma.facility.deleteMany({});
+  await prisma.facility.createMany({ data: facilitiesData });
+  console.log('Facilities updated for private house (bedroom, kitchen, bathroom in basement).');
 
-  // 5. Booking Slots (Clearly marked sample/demo pricing until owner updates)
+  // 5. Booking Slots (Private house capacity: 5 to 10 guests max; sample/demo pricing)
   const slotsData = [
     {
       name: 'Morning Retreat',
       code: 'MORNING_SESSION',
-      description: 'Enjoy calm morning light, garden walks, and the swimming pool from morning to midday.',
+      description: 'Private house access (basement bedroom, kitchen & bathroom), pool, bridge & lawn for 5–10 guests.',
       bookingModel: 'TIME_SLOT',
       startTime: '09:00',
       endTime: '13:00',
       durationMinutes: 240,
-      maxGuests: 12,
-      includedGuests: 4,
+      maxGuests: 10,
+      includedGuests: 5,
       basePrice: 3500.0,
       extraAdultPrice: 500.0,
       extraChildPrice: 250.0,
@@ -251,13 +305,13 @@ async function main() {
     {
       name: 'Evening Twilight Session',
       code: 'EVENING_SESSION',
-      description: 'Experience golden hour, ambient lantern lighting, pool relaxation, and peaceful evenings.',
+      description: 'Private house access with ambient night lights, pool, bridge & sunken lounge for 5–10 guests.',
       bookingModel: 'TIME_SLOT',
       startTime: '15:00',
       endTime: '21:00',
       durationMinutes: 360,
-      maxGuests: 12,
-      includedGuests: 4,
+      maxGuests: 10,
+      includedGuests: 5,
       basePrice: 4500.0,
       extraAdultPrice: 600.0,
       extraChildPrice: 300.0,
@@ -270,13 +324,13 @@ async function main() {
     {
       name: 'Full-Day Private Escape',
       code: 'FULL_DAY',
-      description: 'Exclusive daytime access to Koorakottai—pool, cottage veranda, lawns, and relaxation pavilion.',
+      description: 'Full-day exclusive use of the house, basement bedroom, kitchen, bathroom & pool for 5–10 guests.',
       bookingModel: 'FULL_DAY',
       startTime: '09:00',
       endTime: '18:00',
       durationMinutes: 540,
-      maxGuests: 20,
-      includedGuests: 6,
+      maxGuests: 10,
+      includedGuests: 5,
       basePrice: 8500.0,
       extraAdultPrice: 700.0,
       extraChildPrice: 350.0,
@@ -289,13 +343,13 @@ async function main() {
     {
       name: 'Overnight Heritage Stay',
       code: 'OVERNIGHT',
-      description: 'Check in to our traditional thatched cottage for a serene night surrounded by nature and lights.',
+      description: 'Overnight private stay including basement bedroom, kitchen, bathroom, pool & night garden (5–10 guests).',
       bookingModel: 'OVERNIGHT',
       startTime: '14:00',
       endTime: '11:00',
       durationMinutes: 1260,
       maxGuests: 10,
-      includedGuests: 4,
+      includedGuests: 5,
       basePrice: 12000.0,
       extraAdultPrice: 1000.0,
       extraChildPrice: 500.0,
@@ -310,11 +364,15 @@ async function main() {
   for (const s of slotsData) {
     await prisma.bookingSlot.upsert({
       where: { code: s.code },
-      update: {},
+      update: {
+        description: s.description,
+        maxGuests: s.maxGuests,
+        includedGuests: s.includedGuests,
+      },
       create: s,
     });
   }
-  console.log('Booking slots seeded (with sample/demo pricing).');
+  console.log('Booking slots updated (5–10 guests max, sample/demo pricing).');
 
   // 6. Sample Pricing Rules
   const ruleCount = await prisma.pricingRule.count();

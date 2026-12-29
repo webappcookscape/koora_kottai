@@ -142,7 +142,7 @@ export default function BookingSearchWidget({ className = '' }) {
                   <span className="w-5 text-center text-sm font-semibold">{adults}</span>
                   <button
                     type="button"
-                    onClick={() => setAdults((a) => Math.min(30, a + 1))}
+                    onClick={() => setAdults((a) => Math.min(10 - children, a + 1))}
                     className="w-8 h-8 rounded-full border border-beige-dark text-forest font-bold hover:bg-cream"
                   >
                     +
@@ -165,7 +165,7 @@ export default function BookingSearchWidget({ className = '' }) {
                   <span className="w-5 text-center text-sm font-semibold">{children}</span>
                   <button
                     type="button"
-                    onClick={() => setChildren((c) => Math.min(20, c + 1))}
+                    onClick={() => setChildren((c) => Math.min(Math.max(0, 10 - adults), c + 1))}
                     className="w-8 h-8 rounded-full border border-beige-dark text-forest font-bold hover:bg-cream"
                   >
                     +

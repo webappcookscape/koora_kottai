@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Leaf, CalendarCheck } from 'lucide-react';
+import { Menu, X, Leaf, CalendarCheck, User, LogOut } from 'lucide-react';
 import { useResort } from '../context/ResortContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
 
 export default function Navbar() {
   const { settings } = useResort();
+  const { customer, isCustomerLoggedIn, openOtpModal, logoutCustomer, openBookingModal } = useCustomerAuth();
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === '/';
@@ -62,13 +64,39 @@ export default function Navbar() {
                 {item.label}
               </NavLink>
             ))}
-            <Link
-              to="/availability"
+            {isCustomerLoggedIn ? (
+              <div className="flex items-center gap-2 pl-2 border-l border-beige">
+                <Link to="/my-booking" className="text-xs font-semibold text-forest hover:underline flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5" />
+                  {customer?.fullName && customer.fullName !== 'Guest' ? customer.fullName.split(' ')[0] : 'My Account'}
+                </Link>
+                <button
+                  type="button"
+                  onClick={logoutCustomer}
+                  className="p-1.5 rounded-full text-ink/55 hover:text-rose-700 hover:bg-rose-50"
+                  title="Sign out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={openOtpModal}
+                className="text-sm font-semibold text-forest hover:text-gold-dark flex items-center gap-1.5"
+              >
+                <User className="w-4 h-4" />
+                Sign In
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => openBookingModal()}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-forest text-cream text-sm font-semibold hover:bg-forest-light transition-all shadow-sm hover:shadow"
             >
               <CalendarCheck className="w-4 h-4 text-gold-light" />
               Book Now
-            </Link>
+            </button>
           </nav>
 
           {/* Mobile toggle */}
@@ -101,14 +129,40 @@ export default function Navbar() {
               {item.label}
             </NavLink>
           ))}
-          <Link
-            to="/availability"
-            onClick={() => setOpen(false)}
+          {isCustomerLoggedIn ? (
+            <button
+              type="button"
+              onClick={() => {
+                logoutCustomer();
+                setOpen(false);
+              }}
+              className="w-full px-3 py-2.5 rounded-lg text-left text-sm font-medium text-rose-700 hover:bg-rose-50"
+            >
+              Sign Out ({customer?.fullName || 'Guest'})
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openOtpModal();
+              }}
+              className="w-full px-3 py-2.5 rounded-lg text-left text-sm font-semibold text-forest hover:bg-beige/50"
+            >
+              Sign In with OTP
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              openBookingModal();
+            }}
             className="mt-2 flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-forest text-cream text-sm font-semibold"
           >
             <CalendarCheck className="w-4 h-4 text-gold-light" />
             Book Now
-          </Link>
+          </button>
         </div>
       )}
     </header>

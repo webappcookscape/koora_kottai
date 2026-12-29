@@ -13,6 +13,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { useResort } from '../context/ResortContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 import BookingSearchWidget from '../components/BookingSearchWidget';
 import GalleryLightbox from '../components/GalleryLightbox';
 import { getFacilityIcon } from '../utils/format';
@@ -42,13 +43,14 @@ const WHY_CHOOSE = [
 
 export default function HomePage() {
   const { settings, gallery, facilities } = useResort();
+  const { openBookingModal } = useCustomerAuth();
   const [lightboxIdx, setLightboxIdx] = useState(null);
 
   const resortName = settings?.resortName || 'Koorakottai';
   const heroImage =
     gallery.find((g) => g.isHero)?.imageUrl ||
     gallery[0]?.imageUrl ||
-    '/uploads/koorakottai-hero-pool.jpg';
+    '/uploads/kk-hero-night-pool.jpg';
   const highlights = facilities.filter((f) => f.isHighlight).slice(0, 5);
   const displayFacilities = facilities.slice(0, 8);
   const waNumber = settings?.whatsappNumber ? settings.whatsappNumber.replace(/\D/g, '') : '';
@@ -80,13 +82,14 @@ export default function HomePage() {
               'An intimate tropical sanctuary blending natural stone architecture, traditional thatched cottages, serene water features, and lush landscaped gardens.'}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/availability"
+            <button
+              type="button"
+              onClick={() => openBookingModal()}
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gold hover:bg-gold-light text-forest-dark font-bold text-sm shadow-lg transition-all"
             >
               Book Your Stay
               <ArrowRight className="w-4 h-4" />
-            </Link>
+            </button>
             <Link
               to="/gallery"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-cream/15 hover:bg-cream/25 backdrop-blur-md border border-cream/35 text-cream font-semibold text-sm transition-all"
@@ -134,13 +137,13 @@ export default function HomePage() {
 
           <div className="lg:col-span-6 grid grid-cols-2 gap-4">
             <img
-              src={gallery[1]?.imageUrl || '/uploads/koorakottai-cottage.jpg'}
+              src={gallery[2]?.imageUrl || '/uploads/kk-cottage-day.jpg'}
               alt="Traditional Cottage"
               className="rounded-2xl shadow-card w-full h-64 sm:h-72 object-cover mt-6"
             />
             <img
-              src={gallery[2]?.imageUrl || '/uploads/koorakottai-garden.jpg'}
-              alt="Landscaped Garden"
+              src={gallery[1]?.imageUrl || '/uploads/kk-pool-day-aerial.jpg'}
+              alt="Emerald Pool & Bridge"
               className="rounded-2xl shadow-card w-full h-64 sm:h-72 object-cover"
             />
           </div>

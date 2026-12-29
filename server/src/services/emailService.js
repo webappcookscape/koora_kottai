@@ -239,7 +239,41 @@ async function sendBookingEmails(bookingId) {
   }
 }
 
+async function sendOtpEmail({ email, otp }) {
+  if (!isSmtpConfigured()) {
+    console.log(`[DEMO EMAIL OTP] To: ${email} | Code: ${otp}`);
+    return { sent: false, simulated: true };
+  }
+  try {
+    const transporter = createTransporter();
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;background:#FAF7F0;border:1px solid #E5DEC9;border-radius:12px;overflow:hidden;">
+        <div style="background:#1F3D2B;padding:22px;text-align:center;">
+          <h1 style="margin:0;color:#FAF7F0;font-family:Georgia,serif;font-size:24px;letter-spacing:2px;">KOORAKOTTAI</h1>
+        </div>
+        <div style="padding:26px;text-align:center;color:#24201B;">
+          <p style="font-size:14px;margin:0 0 12px;">Your one-time verification code to sign in:</p>
+          <div style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#1F3D2B;background:#FFFFFF;border:1px solid #E5DEC9;border-radius:10px;padding:14px;margin:12px 0;">
+            ${otp}
+          </div>
+          <p style="font-size:12px;color:#6E6254;margin:12px 0 0;">This code expires in 10 minutes. Do not share it with anyone.</p>
+        </div>
+      </div>`;
+    await transporter.sendMail({
+      from: config.smtp.from,
+      to: email,
+      subject: `Your Koorakottai Login OTP: ${otp}`,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error('[OTP EMAIL FAILED]', err.message);
+    return { sent: false, error: err.message };
+  }
+}
+
 module.exports = {
   isSmtpConfigured,
   sendBookingEmails,
+  sendOtpEmail,
 };

@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -68,6 +70,18 @@ app.get('/api/health', (_req, res) => {
 // Mount routes
 app.use('/api', publicRoutes);
 app.use('/api/admin', adminRoutes);
+
+// Serve built React frontend (client/dist) when available so localhost:5000/ works too
+const clientDistDir = path.resolve(__dirname, '../../client/dist');
+if (fs.existsSync(path.join(clientDistDir, 'index.html'))) {
+  app.use(express.static(clientDistDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    return res.sendFile(path.join(clientDistDir, 'index.html'));
+  });
+}
 
 // 404 & global error handler
 app.use(notFoundHandler);

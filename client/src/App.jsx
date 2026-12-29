@@ -1,6 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ResortProvider } from './context/ResortContext';
 import { AuthProvider } from './context/AuthContext';
+import { CustomerAuthProvider } from './context/CustomerAuthContext';
+import CustomerOtpModal from './components/CustomerOtpModal';
+import BookingModal from './components/BookingModal';
 import PublicLayout from './layouts/PublicLayout';
 
 import HomePage from './pages/HomePage';
@@ -34,8 +37,11 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <ResortProvider>
-          <Routes>
+        <CustomerAuthProvider>
+          <ResortProvider>
+            <CustomerOtpModal />
+            <BookingModal />
+            <Routes>
             {/* Public Resort Website */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<HomePage />} />
@@ -75,7 +81,8 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </ResortProvider>
+          </ResortProvider>
+        </CustomerAuthProvider>
       </AuthProvider>
     </BrowserRouter>
   );

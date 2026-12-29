@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../server/node_modules/.prisma/client"
 }
 
 datasource db {
@@ -79,6 +80,11 @@ enum EmailStatus {
 enum EmailRecipientType {
   CUSTOMER
   OWNER
+}
+
+enum OtpChannel {
+  EMAIL
+  PHONE
 }
 
 // ============================================================================
@@ -209,18 +215,38 @@ model Facility {
 // ============================================================================
 
 model Customer {
-  id           String    @id @default(uuid()) @db.Uuid
-  fullName     String    @map("full_name")
-  email        String
-  phone        String
-  notes        String    @default("") @db.Text
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  id           String            @id @default(uuid()) @db.Uuid
+  fullName     String            @default("Guest") @map("full_name")
+  email        String?
+  phone        String?
+  isVerified   Boolean           @default(false) @map("is_verified")
+  lastLoginAt  DateTime?         @map("last_login_at")
+  notes        String            @default("") @db.Text
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
   bookings     Booking[]
 
   @@index([email])
   @@index([phone])
   @@map("customers")
+}
+
+// ============================================================================
+// 5B. OTP VERIFICATION (Customer login via Email or Mobile Number)
+// ============================================================================
+
+model OtpVerification {
+  id          String     @id @default(uuid()) @db.Uuid
+  identifier  String     // Normalized email or phone number
+  channel     OtpChannel
+  otpHash     String     @map("otp_hash")
+  expiresAt   DateTime   @map("expires_at")
+  attempts    Int        @default(0)
+  consumedAt  DateTime?  @map("consumed_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@index([identifier, channel, expiresAt])
+  @@map("otp_verifications")
 }
 
 // ============================================================================
@@ -311,6 +337,7 @@ model Booking {
   totalAmount         Decimal             @db.Decimal(12, 2) @map("total_amount")
   advanceAmount       Decimal             @default(0.00) @db.Decimal(12, 2) @map("advance_amount")
   remainingAmount     Decimal             @default(0.00) @db.Decimal(12, 2) @map("remaining_amount")
+  balancePaymentMode  String              @default("ONLINE") @map("balance_payment_mode") // ONLINE or IN_PERSON
   pricingSummaryJson  Json?               @map("pricing_summary_json")
   isDemoPricing       Boolean             @default(true) @map("is_demo_pricing")
 

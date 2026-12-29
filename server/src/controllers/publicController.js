@@ -229,26 +229,38 @@ const createBooking = asyncHandler(async (req, res) => {
         settings,
       });
 
-      // Find or create customer
-      let customer = await tx.customer.findFirst({
-        where: {
-          email: payload.customerEmail.toLowerCase(),
-          phone: payload.customerPhone,
-        },
-      });
-      if (!customer) {
-        customer = await tx.customer.create({
+      // Find or create customer (prefer authenticated OTP customer if present)
+      let customer = null;
+      if (req.customer?.id) {
+        customer = await tx.customer.update({
+          where: { id: req.customer.id },
           data: {
             fullName: payload.customerName,
             email: payload.customerEmail.toLowerCase(),
             phone: payload.customerPhone,
           },
         });
-      } else if (customer.fullName !== payload.customerName) {
-        customer = await tx.customer.update({
-          where: { id: customer.id },
-          data: { fullName: payload.customerName },
+      } else {
+        customer = await tx.customer.findFirst({
+          where: {
+            email: payload.customerEmail.toLowerCase(),
+            phone: payload.customerPhone,
+          },
         });
+        if (!customer) {
+          customer = await tx.customer.create({
+            data: {
+              fullName: payload.customerName,
+              email: payload.customerEmail.toLowerCase(),
+              phone: payload.customerPhone,
+            },
+          });
+        } else if (customer.fullName !== payload.customerName) {
+          customer = await tx.customer.update({
+            where: { id: customer.id },
+            data: { fullName: payload.customerName },
+          });
+        }
       }
 
       const holdMinutes = settings?.slotHoldMinutes || 15;
@@ -280,6 +292,7 @@ const createBooking = asyncHandler(async (req, res) => {
           totalAmount: pricing.totalAmount,
           advanceAmount: pricing.advanceAmount,
           remainingAmount: pricing.remainingAmount,
+          balancePaymentMode: payload.balancePaymentMode || 'ONLINE',
           pricingSummaryJson: pricing,
           isDemoPricing: pricing.isDemoPricing,
           status: 'PENDING_PAYMENT',
@@ -465,7 +478,7 @@ const lookupCustomerBooking = asyncHandler(async (req, res) => {
  */
 const processDemoPayment = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { outcome, paymentMethod } = demoPaymentSchema.parse(req.body);
+  const { outcome, paymentMethod, balancePaymentMode, payType } = demoPaymentSchema.parse(req.body);
 
   if (getPaymentMode() !== 'DEMO') {
     throw new AppError('Demo payment endpoint is disabled outside DEMO mode.', 403, 'DEMO_DISABLED');
@@ -487,7 +500,13 @@ const processDemoPayment = asyncHandler(async (req, res) => {
       throw new AppError('This booking is cancelled or expired. Please start a new reservation.', 409, 'BOOKING_INACTIVE');
     }
 
-    const amountDue = Number(booking.advanceAmount) > 0 ? Number(booking.advanceAmount) : Number(booking.totalAmount);
+    const isFullOnline = payType === 'FULL' && balancePaymentMode !== 'IN_PERSON';
+    const amountDue = isFullOnline
+      ? Number(booking.totalAmount)
+      : Number(booking.advanceAmount) > 0
+        ? Number(booking.advanceAmount)
+        : Number(booking.totalAmount);
+
     let payment = booking.payments.find((p) => p.status === 'PENDING');
     if (!payment) {
       const init = await initiatePayment({ booking, amount: amountDue, paymentMethod });
@@ -497,16 +516,25 @@ const processDemoPayment = asyncHandler(async (req, res) => {
           paymentReference: init.paymentReference,
           gatewayOrderId: init.gatewayOrderId,
           mode: init.mode,
-          amount: init.amount,
+          amount: amountDue,
           currency: init.currency,
           status: 'PENDING',
           paymentMethod,
           metadata: init.metadata,
         },
       });
+    } else if (Number(payment.amount) !== amountDue) {
+      payment = await tx.payment.update({
+        where: { id: payment.id },
+        data: { amount: amountDue },
+      });
     }
 
     const resolution = await processDemoOutcome({ payment, outcome, paymentMethod });
+
+    const effectiveBalanceMode =
+      balancePaymentMode ||
+      (String(paymentMethod).startsWith('IN_PERSON') ? 'IN_PERSON' : booking.balancePaymentMode || 'ONLINE');
 
     const updatedPayment = await tx.payment.update({
       where: { id: payment.id },
@@ -519,16 +547,25 @@ const processDemoPayment = asyncHandler(async (req, res) => {
         metadata: {
           ...(typeof payment.metadata === 'object' && payment.metadata ? payment.metadata : {}),
           outcome,
+          payType: isFullOnline ? 'FULL' : 'DEPOSIT',
+          balancePaymentMode: effectiveBalanceMode,
           processedAt: new Date().toISOString(),
         },
       },
     });
+
+    const newRemaining =
+      resolution.status === 'SUCCESSFUL' && isFullOnline
+        ? 0
+        : Number(booking.totalAmount) - (resolution.status === 'SUCCESSFUL' ? amountDue : 0);
 
     const updatedBooking = await tx.booking.update({
       where: { id: booking.id },
       data: {
         status: resolution.bookingStatus,
         paymentStatus: resolution.bookingPaymentStatus,
+        balancePaymentMode: effectiveBalanceMode,
+        remainingAmount: Math.max(0, newRemaining),
         confirmedAt: resolution.status === 'SUCCESSFUL' ? new Date() : booking.confirmedAt,
         holdExpiresAt: resolution.status === 'SUCCESSFUL' ? null : booking.holdExpiresAt,
       },

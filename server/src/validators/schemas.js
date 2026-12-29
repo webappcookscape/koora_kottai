@@ -12,6 +12,23 @@ const forgotPasswordSchema = z.object({
   email: z.string().email('Valid email is required'),
 });
 
+const otpRequestSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name is required').max(120).optional(),
+  email: z.string().trim().email('Valid email address is required').optional(),
+  phone: z.string().trim().min(8, 'Valid mobile number is required').max(20).optional(),
+  identifier: z.string().trim().min(5).optional(),
+  channel: z.enum(['EMAIL', 'PHONE']).optional(),
+});
+
+const otpVerifySchema = z.object({
+  fullName: z.string().trim().max(120).optional(),
+  email: z.string().trim().email().optional(),
+  phone: z.string().trim().max(20).optional(),
+  identifier: z.string().trim().min(5),
+  channel: z.enum(['EMAIL', 'PHONE']).optional(),
+  otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit OTP code'),
+});
+
 const createBookingSchema = z.object({
   date: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD'),
   checkOutDate: z.string().regex(dateRegex).optional().nullable(),
@@ -26,14 +43,27 @@ const createBookingSchema = z.object({
     .min(7, 'Valid mobile number is required')
     .max(20),
   specialRequests: z.string().max(1000).optional().default(''),
+  balancePaymentMode: z.enum(['ONLINE', 'IN_PERSON']).optional().default('ONLINE'),
 });
 
 const demoPaymentSchema = z.object({
   outcome: z.enum(['SUCCESS', 'FAILED', 'CANCELLED']),
   paymentMethod: z
-    .enum(['DEMO_CARD', 'DEMO_UPI', 'DEMO_NETBANKING'])
+    .enum([
+      'UPI',
+      'CARD',
+      'NETBANKING',
+      'IN_PERSON_UPI',
+      'IN_PERSON_CARD',
+      'IN_PERSON_NETBANKING',
+      'DEMO_CARD',
+      'DEMO_UPI',
+      'DEMO_NETBANKING',
+    ])
     .optional()
-    .default('DEMO_CARD'),
+    .default('UPI'),
+  balancePaymentMode: z.enum(['ONLINE', 'IN_PERSON']).optional(),
+  payType: z.enum(['DEPOSIT', 'FULL']).optional().default('DEPOSIT'),
 });
 
 const lookupBookingSchema = z.object({
@@ -106,6 +136,8 @@ const bookingStatusUpdateSchema = z.object({
 module.exports = {
   loginSchema,
   forgotPasswordSchema,
+  otpRequestSchema,
+  otpVerifySchema,
   createBookingSchema,
   demoPaymentSchema,
   lookupBookingSchema,
