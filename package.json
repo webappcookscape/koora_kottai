@@ -1,0 +1,24 @@
+{
+  "name": "koorakottai-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Koorakottai Resort Website & Booking Management System (PERN Stack)",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build:client": "npm run build --prefix client",
+    "start:server": "npm run start --prefix server",
+    "prisma:generate": "npm run prisma:generate --prefix server",
+    "prisma:migrate": "npm run prisma:migrate --prefix server",
+    "prisma:push": "npm run prisma:push --prefix server",
+    "prisma:seed": "node prisma/seed.js"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
+  }
+}
