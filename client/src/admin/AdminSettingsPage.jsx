@@ -41,7 +41,7 @@ export default function AdminSettingsPage() {
   return (
     <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-forest">Resort Content & Settings</h1>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-forest">Stay Content & Settings</h1>
         <button type="submit" disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-forest text-cream text-xs font-semibold hover:bg-forest-light">
           <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save All Changes'}
         </button>
@@ -67,8 +67,9 @@ export default function AdminSettingsPage() {
           <input placeholder="Owner Email (for booking alerts, hidden from public)" value={form.ownerNotificationEmail || ''} onChange={(e) => setForm({ ...form, ownerNotificationEmail: e.target.value })} className="h-10 px-3 rounded-xl bg-cream border border-beige-dark text-sm" />
           <input placeholder="WhatsApp Number (with country code)" value={form.whatsappNumber || ''} onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })} className="h-10 px-3 rounded-xl bg-cream border border-beige-dark text-sm" />
         </div>
-        <textarea rows={2} placeholder="Resort Address" value={form.address || ''} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full p-3 rounded-xl bg-cream border border-beige-dark text-sm" />
-        <input placeholder="Google Maps Embed URL" value={form.googleMapsEmbedUrl || ''} onChange={(e) => setForm({ ...form, googleMapsEmbedUrl: e.target.value })} className="w-full h-10 px-3 rounded-xl bg-cream border border-beige-dark text-sm" />
+        <textarea rows={2} placeholder="Stay Address" value={form.address || ''} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full p-3 rounded-xl bg-cream border border-beige-dark text-sm" />
+        <input placeholder="Google Maps Share Link (e.g. https://maps.app.goo.gl/...)" value={form.googleMapsUrl || ''} onChange={(e) => setForm({ ...form, googleMapsUrl: e.target.value })} className="w-full h-10 px-3 rounded-xl bg-cream border border-beige-dark text-sm" />
+        <input placeholder="Google Maps Embed URL (optional iframe src)" value={form.googleMapsEmbedUrl || ''} onChange={(e) => setForm({ ...form, googleMapsEmbedUrl: e.target.value })} className="w-full h-10 px-3 rounded-xl bg-cream border border-beige-dark text-sm" />
       </div>
 
       <div className="bg-white rounded-2xl border border-beige p-6 space-y-4">

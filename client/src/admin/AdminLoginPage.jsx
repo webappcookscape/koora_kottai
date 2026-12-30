@@ -57,7 +57,7 @@ export default function AdminLoginPage() {
           </div>
           <h1 className="font-serif text-3xl font-bold text-forest">Koorakottai Admin</h1>
           <p className="text-xs text-ink/65 mt-1">
-            {forgotMode ? 'Reset Admin Password (Demo Flow)' : 'Authorized resort owners & administrators only'}
+            {forgotMode ? 'Reset Admin Password (Demo Flow)' : 'Authorized stay owners & administrators only'}
           </p>
         </div>
 

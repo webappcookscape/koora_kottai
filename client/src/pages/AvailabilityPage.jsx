@@ -29,8 +29,8 @@ export default function AvailabilityPage() {
 
   const [date, setDate] = useState(searchParams.get('date') || getTodayISO());
   const [checkOutDate, setCheckOutDate] = useState(searchParams.get('checkOut') || '');
-  const [adults, setAdults] = useState(Math.max(1, Number(searchParams.get('adults') || 2)));
-  const [children, setChildren] = useState(Math.max(0, Number(searchParams.get('children') || 0)));
+  const [adults, setAdults] = useState(Math.min(4, Math.max(1, Number(searchParams.get('adults') || 2))));
+  const [children, setChildren] = useState(Math.min(6, Math.max(0, Number(searchParams.get('children') || 0))));
   const [modelFilter, setModelFilter] = useState(searchParams.get('model') || '');
 
   const [calendarDays, setCalendarDays] = useState([]);
@@ -102,9 +102,29 @@ export default function AvailabilityPage() {
     modelFilter ? s.bookingModel === modelFilter : true
   );
 
+  const getDateMismatchError = (slot, dateStr) => {
+    if (!slot || !dateStr) return '';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dow = new Date(y, m - 1, d).getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    if (slot.code === 'OVERNIGHT_WEEKDAY' && isWeekend) {
+      return 'Overnight Stay — Weekday (₹21,000) is only valid on Mon–Fri. Please choose a weekday date or pick the Weekend package.';
+    }
+    if (slot.code === 'OVERNIGHT_WEEKEND' && !isWeekend) {
+      return 'Overnight Stay — Weekend (₹27,000) is only valid on Sat–Sun. Please choose a weekend date or pick the Weekday package.';
+    }
+    return '';
+  };
+
+  const selectedDateError = getDateMismatchError(selectedSlot, date);
+
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
     if (!selectedSlot) return;
+    if (selectedDateError) {
+      setSubmitError(selectedDateError);
+      return;
+    }
     setSubmitting(true);
     setSubmitError('');
 
@@ -139,13 +159,13 @@ export default function AvailabilityPage() {
       <section className="bg-forest text-cream py-12 px-4">
         <div className="max-w-7xl mx-auto">
           <span className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-light">
-            Live Resort Availability
+            Live Stay Availability
           </span>
           <h1 className="font-serif text-4xl sm:text-5xl font-semibold mt-1">
             Reserve Your Experience
           </h1>
           <p className="text-sm text-cream/80 mt-2 max-w-2xl">
-            Real-time slot status synced directly from the resort database (Asia/Kolkata timezone).
+            Real-time slot status synced directly from the stay database (Asia/Kolkata timezone).
             {settings?.isDemoPricing && ' Prices shown are sample demo rates until configured by the owner.'}
           </p>
         </div>
@@ -171,28 +191,28 @@ export default function AvailabilityPage() {
           <div className="md:col-span-2">
             <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-earth mb-1.5">
               <Users className="w-3.5 h-3.5 text-gold-dark" />
-              Adults
+              Adults (Max 4)
             </label>
             <input
               type="number"
               min={1}
-              max={50}
+              max={4}
               value={adults}
-              onChange={(e) => setAdults(Math.max(1, Number(e.target.value) || 1))}
+              onChange={(e) => setAdults(Math.min(4, Math.max(1, Number(e.target.value) || 1)))}
               className="w-full h-11 px-3 rounded-xl bg-cream border border-beige-dark text-sm font-medium focus:outline-none focus:border-forest"
             />
           </div>
 
           <div className="md:col-span-2">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-earth mb-1.5 block">
-              Children
+              Children (Max 6)
             </label>
             <input
               type="number"
               min={0}
-              max={50}
+              max={6}
               value={children}
-              onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
+              onChange={(e) => setChildren(Math.min(6, Math.max(0, Number(e.target.value) || 0)))}
               className="w-full h-11 px-3 rounded-xl bg-cream border border-beige-dark text-sm font-medium focus:outline-none focus:border-forest"
             />
           </div>
@@ -286,7 +306,7 @@ export default function AvailabilityPage() {
                 <Info className="w-4 h-4 shrink-0 mt-0.5 text-gold-dark" />
                 <span>
                   <strong>Sample Demo Pricing:</strong> Rates shown below are placeholders until the
-                  resort owner configures official pricing from the Admin Panel.
+                  stay owner configures official pricing from the Admin Panel.
                 </span>
               </div>
             )}
@@ -474,7 +494,7 @@ export default function AvailabilityPage() {
                       <span>{formatINR(selectedSlot.pricing.advanceAmount)}</span>
                     </div>
                     <div className="flex justify-between text-[11px] text-ink/60">
-                      <span>Remaining Balance at Resort</span>
+                      <span>Remaining Balance at Stay</span>
                       <span>{formatINR(selectedSlot.pricing.remainingAmount)}</span>
                     </div>
                   </div>
@@ -538,9 +558,16 @@ export default function AvailabilityPage() {
                     </div>
                   )}
 
+                  {selectedDateError && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                      <span>{selectedDateError}</span>
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || Boolean(selectedDateError)}
                     className="w-full h-12 rounded-xl bg-forest hover:bg-forest-light text-cream font-semibold text-sm flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
                   >
                     {submitting ? (

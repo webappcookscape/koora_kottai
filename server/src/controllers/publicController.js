@@ -145,8 +145,25 @@ const createBooking = asyncHandler(async (req, res) => {
         throw new AppError('This booking model is currently disabled by the resort.', 400, 'MODEL_DISABLED');
       }
 
+      // Enforce proper weekday / weekend date matching for Overnight Stay packages
+      const dow = dateObj.getUTCDay(); // 0=Sun..6=Sat
+      const isWeekendDay = dow === 0 || dow === 6;
+      if (slot.code === 'OVERNIGHT_WEEKDAY' && isWeekendDay) {
+        throw new AppError(
+          'Overnight Stay — Weekday (₹21,000) is only valid for Monday to Friday. Please choose a weekday date or select the Weekend package.',
+          400,
+          'WEEKDAY_ONLY'
+        );
+      }
+      if (slot.code === 'OVERNIGHT_WEEKEND' && !isWeekendDay) {
+        throw new AppError(
+          'Overnight Stay — Weekend (₹27,000) is only valid for Saturday and Sunday. Please choose a weekend date or select the Weekday package.',
+          400,
+          'WEEKEND_ONLY'
+        );
+      }
+
       // Check weekly open day
-      const dow = dateObj.getUTCDay();
       const override = await tx.availability.findUnique({
         where: { date_slotId: { date: dateObj, slotId: slot.id } },
       });
@@ -165,7 +182,7 @@ const createBooking = asyncHandler(async (req, res) => {
         throw new AppError('This slot is already fully booked.', 409, 'SLOT_FULL');
       }
       if (!weeklyOpen && override?.status !== 'AVAILABLE') {
-        throw new AppError('The resort is closed on this day of the week.', 409, 'DAY_CLOSED');
+        throw new AppError('The stay is closed on this day of the week.', 409, 'DAY_CLOSED');
       }
 
       // Acquire row-level advisory lock keyed on (date + slotId) to serialize concurrent requests
@@ -195,25 +212,25 @@ const createBooking = asyncHandler(async (req, res) => {
       });
 
       const holdBookingIds = new Set(activeHolds.map((h) => h.bookingId).filter(Boolean));
-      const bookedGuests = existingBookings
-        .filter((b) => {
-          if (b.status === 'PENDING_PAYMENT') {
-            if (holdBookingIds.has(b.id)) return false;
-            return !b.holdExpiresAt || new Date(b.holdExpiresAt) > now;
-          }
-          return true;
-        })
-        .reduce((sum, b) => sum + b.totalGuests, 0);
-
-      const holdGuests = activeHolds.reduce((sum, h) => sum + h.guests, 0);
-      const occupiedGuests = bookedGuests + holdGuests;
-
-      if (occupiedGuests + totalGuests > maxGuests) {
-        const remaining = Math.max(0, maxGuests - occupiedGuests);
+      // Exclusive single-property rule: only 1 active booking or hold per date & slot
+      const activeBookingExists = existingBookings.some((b) => {
+        if (b.status === 'PENDING_PAYMENT') {
+          if (holdBookingIds.has(b.id)) return false;
+          return !b.holdExpiresAt || new Date(b.holdExpiresAt) > now;
+        }
+        return true;
+      });
+      if (activeBookingExists || activeHolds.length > 0) {
         throw new AppError(
-          remaining === 0
-            ? 'This slot has just been fully booked. Please select another slot or date.'
-            : `Only ${remaining} guest spot(s) remain for this slot.`,
+          'This private stay package is already booked or temporarily held for the selected date. Please pick another date or package.',
+          409,
+          'SLOT_ALREADY_RESERVED'
+        );
+      }
+
+      if (totalGuests > maxGuests) {
+        throw new AppError(
+          `Maximum ${maxGuests} guests allowed for this package.`,
           409,
           'CAPACITY_EXCEEDED'
         );

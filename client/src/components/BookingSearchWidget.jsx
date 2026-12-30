@@ -48,7 +48,7 @@ export default function BookingSearchWidget({ className = '' }) {
                 : 'bg-cream text-ink/75 hover:bg-beige/70'
             }`}
           >
-            All Experiences
+            All Packages
           </button>
           {models.map((m) => (
             <button
@@ -129,7 +129,7 @@ export default function BookingSearchWidget({ className = '' }) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-semibold text-ink">Adults</p>
-                  <p className="text-[11px] text-ink/60">Ages 13+</p>
+                  <p className="text-[11px] text-ink/60">Ages 13+ (Max 4)</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <button
@@ -142,7 +142,7 @@ export default function BookingSearchWidget({ className = '' }) {
                   <span className="w-5 text-center text-sm font-semibold">{adults}</span>
                   <button
                     type="button"
-                    onClick={() => setAdults((a) => Math.min(10 - children, a + 1))}
+                    onClick={() => setAdults((a) => Math.min(4, a + 1))}
                     className="w-8 h-8 rounded-full border border-beige-dark text-forest font-bold hover:bg-cream"
                   >
                     +
@@ -152,7 +152,7 @@ export default function BookingSearchWidget({ className = '' }) {
               <div className="flex items-center justify-between pt-2 border-t border-beige/60">
                 <div>
                   <p className="text-sm font-semibold text-ink">Children</p>
-                  <p className="text-[11px] text-ink/60">Ages 0–12</p>
+                  <p className="text-[11px] text-ink/60">Ages 0–12 (Max 6)</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <button
@@ -165,7 +165,7 @@ export default function BookingSearchWidget({ className = '' }) {
                   <span className="w-5 text-center text-sm font-semibold">{children}</span>
                   <button
                     type="button"
-                    onClick={() => setChildren((c) => Math.min(Math.max(0, 10 - adults), c + 1))}
+                    onClick={() => setChildren((c) => Math.min(6, c + 1))}
                     className="w-8 h-8 rounded-full border border-beige-dark text-forest font-bold hover:bg-cream"
                   >
                     +

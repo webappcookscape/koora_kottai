@@ -25,7 +25,7 @@ export function ResortProvider({ children }) {
         setPaymentMode(data.data.paymentMode || 'DEMO');
       }
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to connect to resort server.');
+      setError(err?.response?.data?.message || 'Unable to connect to stay server.');
     } finally {
       setLoading(false);
     }

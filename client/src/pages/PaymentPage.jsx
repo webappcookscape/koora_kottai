@@ -18,7 +18,7 @@ const METHODS = [
   { id: 'UPI', label: 'UPI', desc: 'GPay / PhonePe / Paytm', icon: Smartphone },
   { id: 'CARD', label: 'Card', desc: 'Credit / Debit Card', icon: CreditCard },
   { id: 'NETBANKING', label: 'Net Banking', desc: 'Major Indian Banks', icon: Landmark },
-  { id: 'IN_PERSON', label: 'In Person (Deposit First)', desc: 'Deposit online, rest at resort', icon: Wallet },
+  { id: 'IN_PERSON', label: 'In Person (Deposit First)', desc: 'Deposit online, rest at stay', icon: Wallet },
 ];
 
 export default function PaymentPage() {
@@ -233,16 +233,8 @@ export default function PaymentPage() {
                     {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                     {paymentOption === 'IN_PERSON'
                       ? `Pay Deposit ${formatINR(payableNow)} & Confirm`
-                      : `Pay Now ${formatINR(payableNow)} (Simulate Success)`}
+                      : `Pay Now ${formatINR(payableNow)} & Confirm`}
                   </button>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button" disabled={processing} onClick={() => handleDemoPayment('FAILED')} className="py-3 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold text-xs">
-                      Simulate Failed Payment
-                    </button>
-                    <button type="button" disabled={processing} onClick={() => handleDemoPayment('CANCELLED')} className="py-3 rounded-xl border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs">
-                      Simulate Cancel Payment
-                    </button>
-                  </div>
                 </div>
               </>
             )}

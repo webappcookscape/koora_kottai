@@ -128,7 +128,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-6 border-t border-cream/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/55">
           <p>© {new Date().getFullYear()} {resortName}. All rights reserved.</p>
-          <p>Timezone: Asia/Kolkata (IST) • Private Single-Resort Booking Experience</p>
+          <p>Timezone: Asia/Kolkata (IST) • Private Single-Stay Booking Experience</p>
         </div>
       </div>
     </footer>

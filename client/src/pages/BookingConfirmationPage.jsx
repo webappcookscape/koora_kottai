@@ -112,7 +112,7 @@ export default function BookingConfirmationPage() {
               <span className="font-semibold text-emerald-700">{formatINR(booking.advanceAmount)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-ink/70">Remaining at Resort</span>
+              <span className="text-ink/70">Remaining at Stay</span>
               <span className="font-semibold">{formatINR(booking.remainingAmount)}</span>
             </div>
             {latestPayment && (

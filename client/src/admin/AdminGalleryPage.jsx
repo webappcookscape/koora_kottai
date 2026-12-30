@@ -6,7 +6,7 @@ export default function AdminGalleryPage() {
   const [items, setItems] = useState([]);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
-  const [category, setCategory] = useState('Resort');
+  const [category, setCategory] = useState('Stay');
   const [file, setFile] = useState(null);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');

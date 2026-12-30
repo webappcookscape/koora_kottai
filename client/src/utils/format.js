@@ -133,7 +133,7 @@ export const PAYMENT_STATUS_BADGE = {
 };
 
 export const BOOKING_MODEL_LABEL = {
-  TIME_SLOT: 'Time Session',
+  TIME_SLOT: 'Morning Photoshoot',
   FULL_DAY: 'Full Day',
   OVERNIGHT: 'Overnight Stay',
 };

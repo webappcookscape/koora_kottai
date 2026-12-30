@@ -146,8 +146,18 @@ async function getAvailabilityForDate({ dateStr, adults = 2, children = 0, inclu
       .filter((b) => b.status === 'PENDING_PAYMENT' && !holdBookingIds.has(b.id))
       .reduce((sum, b) => sum + b.totalGuests, 0);
 
+    // Exclusive single-property strategy: 1 active booking or hold reserves the entire slot
+    const hasConfirmedOrPending = slotBookings.some(
+      (b) => b.status === 'CONFIRMED' || b.status === 'COMPLETED' || b.status === 'PENDING_CONFIRMATION'
+    );
+    const hasActiveHold = activeHolds.some((h) => h.slotId === slot.id);
+    const hasPendingWithoutHold = slotBookings.some(
+      (b) => b.status === 'PENDING_PAYMENT' && !holdBookingIds.has(b.id)
+    );
+
     const occupiedGuests = bookedGuests + reservedGuests + pendingWithoutHoldGuests;
-    const remainingCapacity = Math.max(0, maxGuests - occupiedGuests);
+    const isExclusivelyTaken = hasConfirmedOrPending || hasActiveHold || hasPendingWithoutHold;
+    const remainingCapacity = isExclusivelyTaken ? 0 : Math.max(0, maxGuests - occupiedGuests);
 
     let status = 'AVAILABLE';
     let unavailableReason = '';
@@ -160,25 +170,27 @@ async function getAvailabilityForDate({ dateStr, adults = 2, children = 0, inclu
       unavailableReason = 'Booking model disabled';
     } else if (override?.status === 'CLOSED') {
       status = 'CLOSED';
-      unavailableReason = override.reason || 'Closed by resort';
+      unavailableReason = override.reason || 'Closed by stay owner';
     } else if (override?.status === 'MAINTENANCE') {
       status = 'MAINTENANCE';
       unavailableReason = override.reason || 'Scheduled maintenance';
     } else if (!weeklyOpen && override?.status !== 'AVAILABLE') {
       status = 'CLOSED';
-      unavailableReason = 'Closed on this day of week';
-    } else if (override?.status === 'BOOKED' || remainingCapacity === 0) {
-      status = reservedGuests > 0 && bookedGuests < maxGuests ? 'TEMPORARILY_RESERVED' : 'BOOKED';
       unavailableReason =
-        status === 'TEMPORARILY_RESERVED'
-          ? 'Temporarily held by another guest checkout'
-          : 'Fully booked';
+        slot.code === 'OVERNIGHT_WEEKEND'
+          ? 'Available on Weekends only (Sat–Sun)'
+          : slot.code === 'OVERNIGHT_WEEKDAY'
+            ? 'Available on Weekdays only (Mon–Fri)'
+            : 'Closed on this day of week';
+    } else if (override?.status === 'BOOKED' || hasConfirmedOrPending) {
+      status = 'BOOKED';
+      unavailableReason = 'Already booked exclusively for this date';
+    } else if (hasActiveHold || hasPendingWithoutHold) {
+      status = 'TEMPORARILY_RESERVED';
+      unavailableReason = 'Temporarily held by another guest checkout';
     } else if (remainingCapacity < totalRequestedGuests) {
       status = 'BOOKED';
-      unavailableReason = `Only ${remainingCapacity} guest spot(s) left`;
-    } else if (reservedGuests > 0) {
-      // Still available, note active hold
-      status = 'AVAILABLE';
+      unavailableReason = `Max ${maxGuests} guests allowed for this package`;
     }
 
     const pricing = await calculateBookingPrice({
@@ -307,7 +319,11 @@ async function getAvailabilityCalendar({ startDateStr, endDateStr, guests = 2 })
         .filter((b) => b.status === 'CONFIRMED' || b.status === 'COMPLETED' || b.status === 'PENDING_CONFIRMATION')
         .reduce((sum, b) => sum + b.totalGuests, 0);
       const holdGuests = dayHolds.reduce((sum, h) => sum + h.guests, 0);
-      const rem = Math.max(0, maxG - bookedGuests - holdGuests);
+      const hasConfirmed = dayBookings.some(
+        (b) => b.status === 'CONFIRMED' || b.status === 'COMPLETED' || b.status === 'PENDING_CONFIRMATION'
+      );
+      const hasHold = dayHolds.length > 0;
+      const rem = hasConfirmed || hasHold ? 0 : Math.max(0, maxG - bookedGuests - holdGuests);
 
       let status = 'AVAILABLE';
       if (isPast) {
@@ -322,19 +338,16 @@ async function getAvailabilityCalendar({ startDateStr, endDateStr, guests = 2 })
       } else if (!weeklyOpen && ov?.status !== 'AVAILABLE') {
         status = 'CLOSED';
         closedCount++;
-      } else if (rem === 0) {
-        if (holdGuests > 0 && bookedGuests < maxG) {
-          status = 'TEMPORARILY_RESERVED';
-          reservedCount++;
-        } else {
-          status = 'BOOKED';
-          bookedCount++;
-        }
+      } else if (hasConfirmed) {
+        status = 'BOOKED';
+        bookedCount++;
+      } else if (hasHold) {
+        status = 'TEMPORARILY_RESERVED';
+        reservedCount++;
       } else if (rem < guests) {
         status = 'BOOKED';
         bookedCount++;
       } else {
-        if (holdGuests > 0) reservedCount++;
         availableCount++;
       }
 

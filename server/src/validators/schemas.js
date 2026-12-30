@@ -33,8 +33,8 @@ const createBookingSchema = z.object({
   date: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD'),
   checkOutDate: z.string().regex(dateRegex).optional().nullable(),
   slotId: z.string().uuid('Valid slotId is required'),
-  adults: z.coerce.number().int().min(1).max(100),
-  children: z.coerce.number().int().min(0).max(100).default(0),
+  adults: z.coerce.number().int().min(1, 'At least 1 adult is required').max(4, 'Maximum 4 adults allowed'),
+  children: z.coerce.number().int().min(0).max(6, 'Maximum 6 children allowed').default(0),
   customerName: z.string().trim().min(2, 'Full name is required').max(120),
   customerEmail: z.string().trim().email('Valid email address is required'),
   customerPhone: z

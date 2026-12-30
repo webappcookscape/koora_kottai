@@ -41,7 +41,7 @@ export default function Navbar() {
                 {resortName}
               </span>
               <span className="text-[10px] uppercase tracking-[0.2em] text-earth-light block mt-0.5">
-                Nature Resort
+                Nature Stay
               </span>
             </div>
           </Link>

@@ -11,12 +11,39 @@ import {
   MapPin,
   MessageCircle,
   Maximize2,
+  Camera,
+  Baby,
+  Heart,
+  Globe2,
 } from 'lucide-react';
 import { useResort } from '../context/ResortContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import BookingSearchWidget from '../components/BookingSearchWidget';
 import GalleryLightbox from '../components/GalleryLightbox';
 import { getFacilityIcon } from '../utils/format';
+
+const SERVICES_AVAILABLE = [
+  {
+    icon: Camera,
+    title: 'Couple Photoshoot',
+    desc: 'Romantic indoor and outdoor frames across the thatched house, emerald pool, arched bridge, and warm night lighting.',
+  },
+  {
+    icon: Baby,
+    title: 'Children Photoshoot',
+    desc: 'Bright, playful setups along lush lawns, white-pebble pathways, and our kid-friendly poolside backdrop.',
+  },
+  {
+    icon: Heart,
+    title: 'Couple Stay',
+    desc: 'Complete single-stay privacy for two with pool access, steam room, cozy bedroom, and evening barbecue.',
+  },
+  {
+    icon: Globe2,
+    title: 'NRI-Friendly Stays',
+    desc: 'Thoughtful hospitality and easy online booking tailored for Non-Resident Indians (NRIs) visiting Chennai.',
+  },
+];
 
 const WHY_CHOOSE = [
   {
@@ -36,8 +63,8 @@ const WHY_CHOOSE = [
   },
   {
     icon: ShieldCheck,
-    title: 'Private Resort Experience',
-    desc: 'Single-resort exclusivity tailored for families, intimate gatherings, and tranquil retreats.',
+    title: 'Private Stay Experience',
+    desc: 'Single-stay exclusivity tailored for families, intimate gatherings, and tranquil retreats.',
   },
 ];
 
@@ -117,7 +144,7 @@ export default function HomePage() {
             </h2>
             <p className="text-ink/80 leading-relaxed text-[15px]">
               {settings?.aboutDescription ||
-                'Koorakottai is a thoughtfully designed private resort retreat created for those seeking quiet luxury amidst lush tropical greenery. Built with natural stone pathways, warm timber accents, and traditional thatched roofs, every corner invites you to slow down and reconnect with the rhythm of nature.'}
+                'Koorakottai is a thoughtfully designed private stay retreat created for those seeking quiet luxury amidst lush tropical greenery. Built with natural stone pathways, warm timber accents, and traditional thatched roofs, every corner invites you to slow down and reconnect with the rhythm of nature.'}
             </p>
             {settings?.architectureNotes && (
               <p className="text-ink/75 leading-relaxed text-sm border-l-2 border-gold pl-4">
@@ -159,7 +186,7 @@ export default function HomePage() {
                 Signature Spaces
               </span>
               <h2 className="font-serif text-4xl font-semibold text-forest mt-2">
-                Resort Highlights
+                Stay Highlights
               </h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
@@ -182,6 +209,49 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      {/* 4B. SERVICES AVAILABLE */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-4">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <span className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-dark">
+            Curated For You
+          </span>
+          <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-forest mt-2">
+            Services Available
+          </h2>
+          <p className="text-sm text-ink/70 mt-2">
+            Exclusive single-stay booking tailored for memorable shoots, private escapes, and visiting families.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {SERVICES_AVAILABLE.map((svc) => {
+            const Icon = svc.icon;
+            return (
+              <div
+                key={svc.title}
+                className="bg-white rounded-2xl p-6 border border-beige shadow-card flex flex-col justify-between hover:border-gold/60 transition-all"
+              >
+                <div>
+                  <div className="w-11 h-11 rounded-xl bg-forest text-gold-light flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-2xl font-semibold text-forest">{svc.title}</h3>
+                  <p className="text-xs text-ink/75 mt-2 leading-relaxed">{svc.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openBookingModal()}
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-forest hover:text-gold-dark transition-colors"
+                >
+                  Book Now
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* 5. IMAGE GALLERY (ALL 6 PHOTOS + LIGHTBOX) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -320,7 +390,7 @@ export default function HomePage() {
               to="/contact"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-cream/40 text-cream hover:bg-cream/10 font-semibold text-sm"
             >
-              Contact Resort
+              Contact Stay
             </Link>
           </div>
         </div>
@@ -347,7 +417,7 @@ export default function HomePage() {
               </div>
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-forest mt-1 shrink-0" />
-                <span>{settings?.address || 'Resort address editable via Admin Settings'}</span>
+                <span>{settings?.address || 'Stay address editable via Admin Settings'}</span>
               </div>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -371,20 +441,40 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="h-64 rounded-2xl overflow-hidden bg-beige border border-beige-dark flex items-center justify-center">
-            {settings?.googleMapsEmbedUrl ? (
+          <div className="h-64 rounded-2xl overflow-hidden bg-cream border border-beige-dark flex items-center justify-center">
+            {settings?.googleMapsEmbedUrl &&
+            /^https:\/\/((www\.)?google\.com\/maps\/embed|maps\.google\.com\/maps\?.*output=embed)/i.test(settings.googleMapsEmbedUrl.trim()) ? (
               <iframe
-                title="Resort Location"
-                src={settings.googleMapsEmbedUrl}
+                title="Stay Location"
+                src={settings.googleMapsEmbedUrl.trim()}
                 className="w-full h-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
             ) : (
-              <div className="text-center p-6 text-ink/60">
-                <MapPin className="w-8 h-8 mx-auto mb-2 text-forest/50" />
-                <p className="text-sm font-medium">Google Maps Location</p>
-                <p className="text-xs mt-1">Configure the map embed URL from Admin Settings.</p>
+              <div className="text-center p-6 text-ink/70 space-y-3">
+                <div className="w-12 h-12 rounded-full bg-forest/10 text-forest flex items-center justify-center mx-auto">
+                  <MapPin className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="font-serif text-2xl font-semibold text-forest">Koorakottai Location</p>
+                  <p className="text-xs mt-1 text-ink/65">
+                    {settings?.googleMapsUrl
+                      ? 'Tap below to get directions directly in Google Maps.'
+                      : 'Configure the Google Maps link from Admin Settings.'}
+                  </p>
+                </div>
+                {settings?.googleMapsUrl && (
+                  <a
+                    href={settings.googleMapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-forest text-cream text-xs font-semibold hover:bg-forest-light transition-colors shadow-sm"
+                  >
+                    Open in Google Maps
+                    <ArrowRight className="w-3.5 h-3.5 text-gold-light" />
+                  </a>
+                )}
               </div>
             )}
           </div>

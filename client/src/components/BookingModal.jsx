@@ -52,7 +52,7 @@ const PAYMENT_OPTIONS = [
   {
     id: 'IN_PERSON',
     label: 'In Person (Deposit First)',
-    desc: 'Pay deposit now online, balance at resort',
+    desc: 'Pay deposit now online, balance at stay',
     icon: Wallet,
     isInPerson: true,
   },
@@ -130,9 +130,29 @@ export default function BookingModal() {
 
   if (!bookingModalOpen) return null;
 
+  const getDateMismatchError = (slot, dateStr) => {
+    if (!slot || !dateStr) return '';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dow = new Date(y, m - 1, d).getDay(); // 0=Sun..6=Sat
+    const isWeekend = dow === 0 || dow === 6;
+    if (slot.code === 'OVERNIGHT_WEEKDAY' && isWeekend) {
+      return 'Overnight Stay — Weekday (₹21,000) is only valid on Mon–Fri. Please choose a weekday date or pick the Weekend package.';
+    }
+    if (slot.code === 'OVERNIGHT_WEEKEND' && !isWeekend) {
+      return 'Overnight Stay — Weekend (₹27,000) is only valid on Sat–Sun. Please choose a weekend date or pick the Weekday package.';
+    }
+    return '';
+  };
+
+  const selectedDateError = getDateMismatchError(selectedSlot, date);
+
   const handleCreateBooking = async (e) => {
     e.preventDefault();
     if (!selectedSlot) return;
+    if (selectedDateError) {
+      setError(selectedDateError);
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -258,7 +278,7 @@ export default function BookingModal() {
           {step === 1 && (
             <div className="space-y-4">
               <p className="text-xs text-earth font-medium bg-gold/15 border border-gold/40 rounded-xl px-3.5 py-2">
-                Private House (Bedroom, Kitchen &amp; Bathroom in Basement) • Recommended for <strong>5 to 10 guests max</strong>.
+                Private Stay (Dedicated Kitchen, Adult &amp; Kids Pool, Steam Room, BBQ &amp; Egg-Shaped Outer Bathroom) • <strong>Max 4 adults &amp; 6 children</strong>.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-4 rounded-2xl border border-beige">
                 <div>
@@ -278,27 +298,27 @@ export default function BookingModal() {
                 </div>
                 <div>
                   <label className="text-[10px] font-bold uppercase tracking-wider text-earth flex items-center gap-1 mb-1">
-                    <Users className="w-3 h-3 text-gold-dark" /> Adults
+                    <Users className="w-3 h-3 text-gold-dark" /> Adults (Max 4)
                   </label>
                   <input
                     type="number"
                     min={1}
-                    max={10}
+                    max={4}
                     value={adults}
-                    onChange={(e) => setAdults(Math.min(10, Math.max(1, Number(e.target.value) || 1)))}
+                    onChange={(e) => setAdults(Math.min(4, Math.max(1, Number(e.target.value) || 1)))}
                     className="w-full h-10 px-3 rounded-xl bg-cream border border-beige-dark text-xs font-medium"
                   />
                 </div>
                 <div>
                   <label className="text-[10px] font-bold uppercase tracking-wider text-earth block mb-1">
-                    Children (Max 10 total)
+                    Children (Max 6)
                   </label>
                   <input
                     type="number"
                     min={0}
-                    max={Math.max(0, 10 - adults)}
+                    max={6}
                     value={children}
-                    onChange={(e) => setChildren(Math.min(Math.max(0, 10 - adults), Math.max(0, Number(e.target.value) || 0)))}
+                    onChange={(e) => setChildren(Math.min(6, Math.max(0, Number(e.target.value) || 0)))}
                     className="w-full h-10 px-3 rounded-xl bg-cream border border-beige-dark text-xs font-medium"
                   />
                 </div>
@@ -362,10 +382,17 @@ export default function BookingModal() {
                 </div>
               )}
 
+              {selectedDateError && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                  <span>{selectedDateError}</span>
+                </div>
+              )}
+
               <div className="pt-2 flex justify-end">
                 <button
                   type="button"
-                  disabled={!selectedSlot}
+                  disabled={!selectedSlot || Boolean(selectedDateError)}
                   onClick={() => {
                     setError('');
                     setStep(2);
@@ -467,7 +494,7 @@ export default function BookingModal() {
           {step === 3 && createdBooking && (
             <div className="space-y-4">
               <p className="text-xs text-earth font-medium bg-gold/15 border border-gold/40 rounded-xl px-3.5 py-2">
-                Private House (Bedroom, Kitchen &amp; Bathroom in Basement) • Recommended for <strong>5 to 10 guests max</strong>.
+                Private Stay (Dedicated Kitchen, Adult &amp; Kids Pool, Steam Room, BBQ &amp; Egg-Shaped Outer Bathroom) • <strong>Max 4 adults &amp; 6 children</strong>.
               </p>
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-center gap-2 text-xs text-amber-900">
                 <ShieldAlert className="w-4 h-4 shrink-0 text-amber-700" />
@@ -576,7 +603,7 @@ export default function BookingModal() {
                 </div>
                 {remainingAtResort > 0 && (
                   <div className="flex justify-between text-ink/65">
-                    <span>Remaining Balance ({paymentOption === 'IN_PERSON' ? 'In Person at Resort' : 'At Check-in'})</span>
+                    <span>Remaining Balance ({paymentOption === 'IN_PERSON' ? 'In Person at Stay' : 'At Check-in'})</span>
                     <span>{formatINR(remainingAtResort)}</span>
                   </div>
                 )}
@@ -592,26 +619,8 @@ export default function BookingModal() {
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   {paymentOption === 'IN_PERSON'
                     ? `Pay Deposit ${formatINR(payableNow)} & Confirm`
-                    : `Pay ${formatINR(payableNow)} (Simulate Success)`}
+                    : `Pay ${formatINR(payableNow)} & Confirm`}
                 </button>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handlePayment('FAILED')}
-                    className="py-2.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-xs font-semibold"
-                  >
-                    Simulate Failed
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handlePayment('CANCELLED')}
-                    className="py-2.5 rounded-xl border border-stone-300 bg-stone-100 text-stone-700 text-xs font-semibold"
-                  >
-                    Simulate Cancel
-                  </button>
-                </div>
               </div>
             </div>
           )}
